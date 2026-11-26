@@ -13,7 +13,7 @@ React / Next.js / TypeScript / Tailwind CSS を用いて、ドラッグ＆ドロ
 
 - ライブラリ依存を必要最小限に抑える（ただし実用性を損なわない範囲で以下を許容）
   - DnD：@dnd-kit/core および @dnd-kit/sortable（ネスト対応・自由度の高さのため）
-  - 状態管理：Zustand（単一の巨大なツリー構造の一元管理とUndo/Redo履歴スタックに適するため）
+  - 状態管理：useReducer + Context
   - スキーマ検証・型安全：Zod（PageDocument / BuilderNode などの実行時検証と型推論のため）
 - 画面構造はツリー構造のノードで表現する
 - レイアウトは主にCSS Flexboxで制御する
@@ -166,8 +166,7 @@ React / Next.js / TypeScript / Tailwind CSS を用いて、ドラッグ＆ドロ
 
 ### 5.3 状態管理方針
 
-- Zustandを採用する（単一の巨大なPageDocumentツリーの一元管理と、Undo/Redo用の履歴スタック管理に適するため）
-- JotaiはボトムアップのAtom指向であるため、本プロジェクトのツリー全体不変更新には適さない
+- useReducer + Contextを採用する
 - インスペクタの入力値はコンポーネントローカル状態で保持し、onBlur（または明示的な「適用」）時にのみグローバルツリーへ反映する
 - 保存処理の前には「現在インスペクタで編集中のローカル状態を強制コミットする」処理を挟み、入力中保存によるデータ欠落を防ぐ
 - ツリー操作はすべて純粋関数＋不変更新で実装し、past / future 配列によるUndo/Redoを初期から組み込む
@@ -253,7 +252,7 @@ React / Next.js / TypeScript / Tailwind CSS を用いて、ドラッグ＆ドロ
 |項目|内容|
 |-|-|
 |レスポンシブ|構築した画面は異なる画面幅で適切に表示されること|
-|依存ライブラリ|必要最小限に抑える（@dnd-kit、Zustand、Zod は許容）|
+|依存ライブラリ|必要最小限に抑える|
 |拡張性|新しい要素種類を比較的容易に追加できる構造とする|
 |パフォーマンス|ノード数が増えても操作が著しく重くならないよう、部分再レンダリングと入力遅延反映を徹底する|
 |データ永続化|PostgreSQL（JSONB）|
@@ -638,7 +637,7 @@ pages テーブル（論理）
 |NodeRenderer|単一ノードの描画（再帰）|
 |Inspector|選択ノードの編集UI（ローカル状態＋遅延反映＋強制コミット対応）|
 |PageSettings|ページ全体設定の編集|
-|DocumentStore|状態保持と操作提供（Zustand、Undo/Redo履歴付き）|
+|DocumentStore|状態保持と操作提供（Undo/Redo履歴付き）|
 |ComponentRegistry|ノード種別の定義管理|
 |Schema（Zod）|PageDocument / BuilderNode などのスキーマ定義と検証|
 |PageRepository / API Client|PostgreSQLへの永続化を担当するAPI呼び出し（入出力時にZod検証）|
