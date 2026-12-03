@@ -1,0 +1,159 @@
+"use client";
+
+import { ComponentType, CSSProperties, ReactNode } from "react";
+import {
+    assertNever,
+    BuilderNode,
+    NodeOf,
+    NodePropsOf,
+    NodePropsUpdate,
+    NodeType,
+} from "../domain/schema";
+import ButtonNodeView from "./canvas/nodes/ButtonNodeView";
+import ContainerNodeView from "./canvas/nodes/ContainerNodeView";
+import ImageNodeView from "./canvas/nodes/ImageNodeView";
+import InputNodeView from "./canvas/nodes/InputNodeView";
+import SpacerNodeView from "./canvas/nodes/SpacerNodeView";
+import TextNodeView from "./canvas/nodes/TextNodeView";
+import ButtonPropsEditor from "./inspector/editors/ButtonPropsEditor";
+import ContainerPropsEditor from "./inspector/editors/ContainerPropsEditor";
+import ImagePropsEditor from "./inspector/editors/ImagePropsEditor";
+import InputPropsEditor from "./inspector/editors/InputPropsEditor";
+import SpacerPropsEditor from "./inspector/editors/SpacerPropsEditor";
+import TextPropsEditor from "./inspector/editors/TextPropsEditor";
+
+export type NodeViewProps<T extends NodeType> = {
+    node: NodeOf<T>;
+    style: CSSProperties;
+    isEdit: boolean;
+    children?: ReactNode;
+};
+
+export type NodeEditorProps<T extends NodeType> = {
+    node: NodeOf<T>;
+    onCommitProps: (props: NodePropsOf<T>) => void;
+};
+
+type NodeUiEntry<T extends NodeType> = {
+    View: ComponentType<NodeViewProps<T>>;
+    Editor: ComponentType<NodeEditorProps<T>>;
+};
+
+export const nodeUiRegistry: { [K in NodeType]: NodeUiEntry<K> } = {
+    container: { View: ContainerNodeView, Editor: ContainerPropsEditor },
+    text: { View: TextNodeView, Editor: TextPropsEditor },
+    button: { View: ButtonNodeView, Editor: ButtonPropsEditor },
+    image: { View: ImageNodeView, Editor: ImagePropsEditor },
+    input: { View: InputNodeView, Editor: InputPropsEditor },
+    spacer: { View: SpacerNodeView, Editor: SpacerPropsEditor },
+};
+
+export const renderNodeView = (
+    node: BuilderNode,
+    style: CSSProperties,
+    isEdit: boolean,
+    children?: ReactNode,
+): ReactNode => {
+    switch (node.type) {
+        case "container": {
+            const { View } = nodeUiRegistry.container;
+            return (
+                <View node={node} style={style} isEdit={isEdit}>
+                    {children}
+                </View>
+            );
+        }
+        case "text": {
+            const { View } = nodeUiRegistry.text;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        case "button": {
+            const { View } = nodeUiRegistry.button;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        case "image": {
+            const { View } = nodeUiRegistry.image;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        case "input": {
+            const { View } = nodeUiRegistry.input;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        case "spacer": {
+            const { View } = nodeUiRegistry.spacer;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        default:
+            return assertNever(node);
+    }
+};
+
+export const renderNodeEditor = (
+    node: BuilderNode,
+    onCommit: (update: NodePropsUpdate) => void,
+): ReactNode => {
+    switch (node.type) {
+        case "container": {
+            const { Editor } = nodeUiRegistry.container;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "container", props })}
+                />
+            );
+        }
+        case "text": {
+            const { Editor } = nodeUiRegistry.text;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "text", props })}
+                />
+            );
+        }
+        case "button": {
+            const { Editor } = nodeUiRegistry.button;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "button", props })}
+                />
+            );
+        }
+        case "image": {
+            const { Editor } = nodeUiRegistry.image;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "image", props })}
+                />
+            );
+        }
+        case "input": {
+            const { Editor } = nodeUiRegistry.input;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "input", props })}
+                />
+            );
+        }
+        case "spacer": {
+            const { Editor } = nodeUiRegistry.spacer;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "spacer", props })}
+                />
+            );
+        }
+        default:
+            return assertNever(node);
+    }
+};

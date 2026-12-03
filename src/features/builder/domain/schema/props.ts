@@ -1,0 +1,53 @@
+import { z } from "zod";
+
+export const textTags = ["p", "h1", "h2", "h3", "h4", "span"] as const;
+export const TextTagSchema = z.enum(textTags);
+export type TextTag = z.infer<typeof TextTagSchema>;
+
+export const buttonVariants = ["primary", "secondary", "outline"] as const;
+export const ButtonVariantSchema = z.enum(buttonVariants);
+export type ButtonVariant = z.infer<typeof ButtonVariantSchema>;
+
+export const objectFits = ["contain", "cover", "fill", "none", "scale-down"] as const;
+export const ObjectFitSchema = z.enum(objectFits);
+export type ObjectFit = z.infer<typeof ObjectFitSchema>;
+
+export const inputTypes = ["text", "email", "password", "number", "tel", "url", "search"] as const;
+export const InputTypeSchema = z.enum(inputTypes);
+export type InputType = z.infer<typeof InputTypeSchema>;
+
+export const ContainerPropsSchema = z.object({
+    role: z.string().optional(),
+});
+export type ContainerProps = z.infer<typeof ContainerPropsSchema>;
+
+export const TextPropsSchema = z.object({
+    content: z.string().default("テキスト"),
+    tag: TextTagSchema.default("p"),
+});
+export type TextProps = z.infer<typeof TextPropsSchema>;
+
+export const ButtonPropsSchema = z.object({
+    label: z.string().default("ボタン"),
+    variant: ButtonVariantSchema.default("primary"),
+});
+export type ButtonProps = z.infer<typeof ButtonPropsSchema>;
+
+export const ImagePropsSchema = z.object({
+    src: z.string().default(""),
+    alt: z.string().default(""),
+    objectFit: ObjectFitSchema.default("cover"),
+});
+export type ImageProps = z.infer<typeof ImagePropsSchema>;
+
+export const InputPropsSchema = z.object({
+    label: z.string().default(""),
+    placeholder: z.string().default(""),
+    inputType: InputTypeSchema.default("text"),
+});
+export type InputProps = z.infer<typeof InputPropsSchema>;
+
+export const SpacerPropsSchema = z.object({
+    size: z.number().min(0).default(16),
+});
+export type SpacerProps = z.infer<typeof SpacerPropsSchema>;

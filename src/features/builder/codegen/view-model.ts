@@ -1,0 +1,201 @@
+import { CSSProperties } from "react";
+import {
+    assertNever,
+    Breakpoint,
+    BuilderNode,
+    ButtonNode,
+    ContainerNode,
+    ImageNode,
+    InputNode,
+    SpacerNode,
+    TextNode,
+} from "../domain/schema";
+import {
+    layoutToCssObject,
+    mergeCss,
+    resolveStyle,
+    sanitizeCss,
+    styleValueToCssObject,
+} from "../style/css";
+
+export type AttrValue = string | boolean;
+
+export type ViewElement =
+    | {
+        kind: "element";
+        tag: string;
+        attrs: Record<string, AttrValue>;
+        css: CSSProperties;
+        children: ViewChild[];
+    }
+    | {
+        kind: "void";
+        tag: string;
+        attrs: Record<string, AttrValue>;
+        css: CSSProperties;
+    };
+
+export type ViewChild =
+    | ViewElement
+    | { kind: "text"; value: string }
+    | { kind: "node"; node: BuilderNode };
+
+const textChild = (value: string): ViewChild => ({ kind: "text", value });
+
+const buildContainerView = (
+    node: ContainerNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    const attrs: Record<string, AttrValue> = {};
+
+    if (node.props.role) {
+        attrs.role = node.props.role;
+    }
+
+    return {
+        kind: "element",
+        tag: "div",
+        attrs,
+        css: sanitizeCss(mergeCss(styleCss, layoutToCssObject(node.layout))),
+        children: node.children.map((child): ViewChild => ({ kind: "node", node: child })),
+    };
+};
+
+const buildTextView = (
+    node: TextNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    return {
+        kind: "element",
+        tag: node.props.tag,
+        attrs: {},
+        css: sanitizeCss(styleCss),
+        children: [textChild(node.props.content)],
+    };
+};
+
+const buildButtonView = (
+    node: ButtonNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    return {
+        kind: "element",
+        tag: "button",
+        attrs: {
+            type: "button",
+            "data-variant": node.props.variant,
+        },
+        css: sanitizeCss(styleCss),
+        children: [textChild(node.props.label)],
+    };
+};
+
+const buildImageView = (
+    node: ImageNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    const { src, alt, objectFit } = node.props;
+
+    if (!src) {
+        return {
+            kind: "element",
+            tag: "div",
+            attrs: {},
+            css: sanitizeCss(styleCss),
+            children: [textChild("画像未設定")],
+        };
+    }
+
+    return {
+        kind: "void",
+        tag: "img",
+        attrs: { src, alt },
+        css: sanitizeCss({ ...styleCss, objectFit }),
+    };
+};
+
+const buildInputView = (
+    node: InputNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    const { label, placeholder, inputType } = node.props;
+
+    if (label.length === 0) {
+        return {
+            kind: "void",
+            tag: "input",
+            attrs: {
+                type: inputType,
+                placeholder,
+            },
+            css: sanitizeCss(styleCss),
+        };
+    }
+
+    return {
+        kind: "element",
+        tag: "label",
+        attrs: {},
+        css: sanitizeCss(styleCss),
+        children: [
+            {
+                kind: "element",
+                tag: "span",
+                attrs: {},
+                css: {},
+                children: [textChild(label)],
+            },
+            {
+                kind: "void",
+                tag: "input",
+                attrs: {
+                    type: inputType,
+                    placeholder,
+                },
+                css: {},
+            },
+        ],
+    };
+};
+
+const buildSpacerView = (
+    node: SpacerNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    return {
+        kind: "void",
+        tag: "div",
+        attrs: { "aria-hidden": "true" },
+        css: sanitizeCss(
+            mergeCss(styleCss, {
+                height: `${node.props.size}px`,
+                width: "100%",
+            }),
+        ),
+    };
+};
+
+export const toNodeViewModel = (
+    node: BuilderNode,
+    breakpoint: Breakpoint = "lg",
+): ViewElement => {
+    const resolved = resolveStyle(node.style, breakpoint);
+    const styleCss = styleValueToCssObject(resolved);
+
+    switch (node.type) {
+        case "container":
+            return buildContainerView(node, styleCss);
+        case "text":
+            return buildTextView(node, styleCss);
+        case "button":
+            return buildButtonView(node, styleCss);
+        case "image":
+            return buildImageView(node, styleCss);
+        case "input":
+            return buildInputView(node, styleCss);
+        case "spacer":
+            return buildSpacerView(node, styleCss);
+        default:
+            return assertNever(node);
+    }
+};

@@ -1,0 +1,132 @@
+import { z } from "zod";
+import {
+    ButtonProps,
+    ButtonPropsSchema,
+    ContainerProps,
+    ContainerPropsSchema,
+    ImageProps,
+    ImagePropsSchema,
+    InputProps,
+    InputPropsSchema,
+    SpacerProps,
+    SpacerPropsSchema,
+    TextProps,
+    TextPropsSchema,
+} from "./props";
+import { LayoutConfig, LayoutConfigSchema, ResponsiveStyle, ResponsiveStyleSchema } from "./style";
+
+export const nodeTypes = [
+    "container",
+    "text",
+    "button",
+    "image",
+    "input",
+    "spacer",
+] as const;
+
+export const NodeTypeSchema = z.enum(nodeTypes);
+export type NodeType = z.infer<typeof NodeTypeSchema>;
+
+const baseNodeFields = {
+    id: z.string().uuid(),
+    style: ResponsiveStyleSchema,
+};
+
+export const TextNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("text"),
+    props: TextPropsSchema,
+});
+export type TextNode = z.infer<typeof TextNodeSchema>;
+
+export const ButtonNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("button"),
+    props: ButtonPropsSchema,
+});
+export type ButtonNode = z.infer<typeof ButtonNodeSchema>;
+
+export const ImageNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("image"),
+    props: ImagePropsSchema,
+});
+export type ImageNode = z.infer<typeof ImageNodeSchema>;
+
+export const InputNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("input"),
+    props: InputPropsSchema,
+});
+export type InputNode = z.infer<typeof InputNodeSchema>;
+
+export const SpacerNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("spacer"),
+    props: SpacerPropsSchema,
+});
+export type SpacerNode = z.infer<typeof SpacerNodeSchema>;
+
+export type LeafNode =
+    | TextNode
+    | ButtonNode
+    | ImageNode
+    | InputNode
+    | SpacerNode;
+
+export type ContainerNode = {
+    id: string;
+    type: "container";
+    props: ContainerProps;
+    style: ResponsiveStyle;
+    layout: LayoutConfig;
+    children: BuilderNode[];
+};
+
+export type BuilderNode = ContainerNode | LeafNode;
+
+export type NodeOf<T extends NodeType> = Extract<BuilderNode, { type: T }>;
+export type NodePropsOf<T extends NodeType> = NodeOf<T>["props"];
+
+export type NodePropsUpdate = {
+    [K in NodeType]: {
+        nodeType: K;
+        props: NodePropsOf<K>;
+    };
+}[NodeType];
+
+export const ContainerNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("container"),
+    props: ContainerPropsSchema,
+    layout: LayoutConfigSchema,
+    get children(): z.ZodArray<z.ZodType<BuilderNode>> {
+        return z.array(BuilderNodeSchema);
+    },
+});
+
+export const BuilderNodeSchema: z.ZodType<BuilderNode> = z.discriminatedUnion("type", [
+    ContainerNodeSchema,
+    TextNodeSchema,
+    ButtonNodeSchema,
+    ImageNodeSchema,
+    InputNodeSchema,
+    SpacerNodeSchema,
+]);
+
+export const isContainerNode = (node: BuilderNode): node is ContainerNode => {
+    return node.type === "container";
+};
+
+export const assertNever = (value: never): never => {
+    throw new Error(`未対応のケースです: ${JSON.stringify(value)}`);
+};
+
+export type PropsByType = {
+    container: ContainerProps;
+    text: TextProps;
+    button: ButtonProps;
+    image: ImageProps;
+    input: InputProps;
+    spacer: SpacerProps;
+};
