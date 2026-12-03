@@ -47,6 +47,13 @@ export const InputPropsSchema = z.object({
 });
 export type InputProps = z.infer<typeof InputPropsSchema>;
 
+export const CheckboxPropsSchema = z.object({
+    label: z.string().default("チェックボックス"),
+    checked: z.boolean().default(false),
+    disabled: z.boolean().default(false),
+});
+export type CheckboxProps = z.infer<typeof CheckboxPropsSchema>;
+
 export const SpacerPropsSchema = z.object({
     size: z.number().min(0).default(16),
 });

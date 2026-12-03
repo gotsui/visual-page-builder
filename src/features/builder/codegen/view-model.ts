@@ -4,6 +4,7 @@ import {
     Breakpoint,
     BuilderNode,
     ButtonNode,
+    CheckboxNode,
     ContainerNode,
     ImageNode,
     InputNode,
@@ -158,6 +159,49 @@ const buildInputView = (
     };
 };
 
+const buildCheckboxView = (
+    node: CheckboxNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    const { label, checked, disabled } = node.props;
+    const inputAttrs: Record<string, AttrValue> = {
+        type: "checkbox",
+        checked,
+        disabled,
+    };
+
+    if (label.length === 0) {
+        return {
+            kind: "void",
+            tag: "input",
+            attrs: inputAttrs,
+            css: sanitizeCss(styleCss),
+        };
+    }
+
+    return {
+        kind: "element",
+        tag: "label",
+        attrs: {},
+        css: sanitizeCss(styleCss),
+        children: [
+            {
+                kind: "void",
+                tag: "input",
+                attrs: inputAttrs,
+                css: {},
+            },
+            {
+                kind: "element",
+                tag: "span",
+                attrs: {},
+                css: {},
+                children: [textChild(label)],
+            },
+        ],
+    };
+};
+
 const buildSpacerView = (
     node: SpacerNode,
     styleCss: CSSProperties,
@@ -193,6 +237,8 @@ export const toNodeViewModel = (
             return buildImageView(node, styleCss);
         case "input":
             return buildInputView(node, styleCss);
+        case "checkbox":
+            return buildCheckboxView(node, styleCss);
         case "spacer":
             return buildSpacerView(node, styleCss);
         default:

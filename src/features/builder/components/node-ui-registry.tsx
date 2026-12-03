@@ -10,12 +10,14 @@ import {
     NodeType,
 } from "../domain/schema";
 import ButtonNodeView from "./canvas/nodes/ButtonNodeView";
+import CheckboxNodeView from "./canvas/nodes/CheckboxNodeView";
 import ContainerNodeView from "./canvas/nodes/ContainerNodeView";
 import ImageNodeView from "./canvas/nodes/ImageNodeView";
 import InputNodeView from "./canvas/nodes/InputNodeView";
 import SpacerNodeView from "./canvas/nodes/SpacerNodeView";
 import TextNodeView from "./canvas/nodes/TextNodeView";
 import ButtonPropsEditor from "./inspector/editors/ButtonPropsEditor";
+import CheckboxPropsEditor from "./inspector/editors/CheckboxPropsEditor";
 import ContainerPropsEditor from "./inspector/editors/ContainerPropsEditor";
 import ImagePropsEditor from "./inspector/editors/ImagePropsEditor";
 import InputPropsEditor from "./inspector/editors/InputPropsEditor";
@@ -45,6 +47,7 @@ export const nodeUiRegistry: { [K in NodeType]: NodeUiEntry<K> } = {
     button: { View: ButtonNodeView, Editor: ButtonPropsEditor },
     image: { View: ImageNodeView, Editor: ImagePropsEditor },
     input: { View: InputNodeView, Editor: InputPropsEditor },
+    checkbox: { View: CheckboxNodeView, Editor: CheckboxPropsEditor },
     spacer: { View: SpacerNodeView, Editor: SpacerPropsEditor },
 };
 
@@ -77,6 +80,10 @@ export const renderNodeView = (
         }
         case "input": {
             const { View } = nodeUiRegistry.input;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        case "checkbox": {
+            const { View } = nodeUiRegistry.checkbox;
             return <View node={node} style={style} isEdit={isEdit} />;
         }
         case "spacer": {
@@ -140,6 +147,16 @@ export const renderNodeEditor = (
                     key={node.id}
                     node={node}
                     onCommitProps={(props) => onCommit({ nodeType: "input", props })}
+                />
+            );
+        }
+        case "checkbox": {
+            const { Editor } = nodeUiRegistry.checkbox;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "checkbox", props })}
                 />
             );
         }

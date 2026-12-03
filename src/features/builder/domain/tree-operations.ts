@@ -271,6 +271,8 @@ const applyPropsUpdate = (
             return node.type === "image" ? { ...node, props: update.props } : node;
         case "input":
             return node.type === "input" ? { ...node, props: update.props } : node;
+        case "checkbox":
+            return node.type === "checkbox" ? { ...node, props: update.props } : node;
         case "spacer":
             return node.type === "spacer" ? { ...node, props: update.props } : node;
         default:

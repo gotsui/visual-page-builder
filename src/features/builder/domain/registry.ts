@@ -80,6 +80,17 @@ export const componentRegistry: ComponentRegistry = {
             style: createDefaultStyle(),
         }),
     },
+    checkbox: {
+        type: "checkbox",
+        label: "チェックボックス",
+        category: "form",
+        canHaveChildren: false,
+        createDefault: () => ({
+            type: "checkbox",
+            props: { label: "チェックボックス", checked: false, disabled: false },
+            style: createDefaultStyle(),
+        }),
+    },
     spacer: {
         type: "spacer",
         label: "スペース",

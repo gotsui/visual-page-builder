@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
     ButtonProps,
     ButtonPropsSchema,
+    CheckboxProps,
+    CheckboxPropsSchema,
     ContainerProps,
     ContainerPropsSchema,
     ImageProps,
@@ -21,6 +23,7 @@ export const nodeTypes = [
     "button",
     "image",
     "input",
+    "checkbox",
     "spacer",
 ] as const;
 
@@ -60,6 +63,13 @@ export const InputNodeSchema = z.object({
 });
 export type InputNode = z.infer<typeof InputNodeSchema>;
 
+export const CheckboxNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("checkbox"),
+    props: CheckboxPropsSchema,
+});
+export type CheckboxNode = z.infer<typeof CheckboxNodeSchema>;
+
 export const SpacerNodeSchema = z.object({
     ...baseNodeFields,
     type: z.literal("spacer"),
@@ -72,6 +82,7 @@ export type LeafNode =
     | ButtonNode
     | ImageNode
     | InputNode
+    | CheckboxNode
     | SpacerNode;
 
 export type ContainerNode = {
@@ -111,6 +122,7 @@ export const BuilderNodeSchema: z.ZodType<BuilderNode> = z.discriminatedUnion("t
     ButtonNodeSchema,
     ImageNodeSchema,
     InputNodeSchema,
+    CheckboxNodeSchema,
     SpacerNodeSchema,
 ]);
 
@@ -128,5 +140,6 @@ export type PropsByType = {
     button: ButtonProps;
     image: ImageProps;
     input: InputProps;
+    checkbox: CheckboxProps;
     spacer: SpacerProps;
 };
