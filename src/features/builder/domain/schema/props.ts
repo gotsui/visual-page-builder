@@ -18,6 +18,7 @@ export type InputType = z.infer<typeof InputTypeSchema>;
 
 export const ContainerPropsSchema = z.object({
     role: z.string().optional(),
+    fullWidth: z.boolean().default(false),
 });
 export type ContainerProps = z.infer<typeof ContainerPropsSchema>;
 

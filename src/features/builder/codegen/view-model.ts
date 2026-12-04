@@ -57,7 +57,11 @@ const buildContainerView = (
         kind: "element",
         tag: "div",
         attrs,
-        css: sanitizeCss(mergeCss(styleCss, layoutToCssObject(node.layout))),
+        css: sanitizeCss(mergeCss(
+            styleCss,
+            layoutToCssObject(node.layout),
+            { width: node.props.fullWidth ? "100%" : "auto" },
+        )),
         children: node.children.map((child): ViewChild => ({ kind: "node", node: child })),
     };
 };

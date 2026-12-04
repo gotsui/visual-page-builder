@@ -14,9 +14,8 @@ export const createRootNode = (): ContainerNode => {
     return {
         id: createId(),
         type: "container",
-        props: {},
+        props: { fullWidth: true },
         style: createDefaultStyle({
-            width: "100%",
             minHeight: "100%",
         }),
         layout: createDefaultLayout(),

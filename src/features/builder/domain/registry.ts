@@ -29,7 +29,7 @@ export const componentRegistry: ComponentRegistry = {
         canHaveChildren: true,
         createDefault: () => ({
             type: "container",
-            props: {},
+            props: { fullWidth: false },
             style: createDefaultStyle(),
             layout: createDefaultLayout(),
             children: [],

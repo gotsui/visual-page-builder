@@ -30,10 +30,15 @@ const NodeRenderer = ({
     const resolved = resolveStyle(node.style, previewBreakpoint);
     const baseCss = styleValueToCssObject(resolved);
     const layoutCss = isContainerNode(node) ? layoutToCssObject(node.layout) : undefined;
+    const fullWidthCss: CSSProperties =
+        isContainerNode(node)
+            ? { width: node.props.fullWidth ? "100%" : "auto" }
+            : {};
 
     const mergedStyle: CSSProperties = {
         ...baseCss,
         ...layoutCss,
+        ...fullWidthCss,
     };
 
     const handleClick = (e: MouseEvent) => {
@@ -84,6 +89,11 @@ const NodeRenderer = ({
             data-node-id={node.id}
             data-root={isRoot ? "true" : undefined}
             className={`relative ${outlineClass}`}
+            style={
+                isContainerNode(node) && node.props.fullWidth
+                    ? { width: "100%" }
+                    : undefined
+            }
             onClick={handleClick}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}

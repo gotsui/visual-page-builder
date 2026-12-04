@@ -43,7 +43,11 @@ const ContainerChildren = ({
     return (
         <SortableContext items={childIds} strategy={strategy}>
             {node.children.map((child) => (
-                <SortableNode key={child.id} id={child.id}>
+                <SortableNode
+                    key={child.id}
+                    id={child.id}
+                    fullWidth={child.type === "container" && child.props.fullWidth}
+                >
                     <NodeRenderer node={child} />
                 </SortableNode>
             ))}

@@ -8,12 +8,14 @@ import { DragData } from "./drag-data";
 type SortableNodeProps = {
     id: string;
     disabled?: boolean;
+    fullWidth?: boolean;
     children: ReactNode;
 };
 
 const SortableNode = ({
     id,
     disabled = false,
+    fullWidth = false,
     children,
 }: SortableNodeProps) => {
     const {
@@ -37,6 +39,7 @@ const SortableNode = ({
         transition,
         opacity: isDragging ? 0.4 : 1,
         position: "relative",
+        ...(fullWidth ? { width: "100%" } : {}),
     };
 
     if (disabled) {
