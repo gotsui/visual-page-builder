@@ -91,6 +91,21 @@ export const componentRegistry: ComponentRegistry = {
             style: createDefaultStyle(),
         }),
     },
+    select: {
+        type: "select",
+        label: "セレクト",
+        category: "form",
+        canHaveChildren: false,
+        createDefault: () => ({
+            type: "select",
+            props: {
+                label: "選択してください",
+                options: ["選択肢1", "選択肢2"],
+                disabled: false,
+            },
+            style: createDefaultStyle(),
+        }),
+    },
     spacer: {
         type: "spacer",
         label: "スペース",

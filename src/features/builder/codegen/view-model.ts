@@ -8,6 +8,7 @@ import {
     ContainerNode,
     ImageNode,
     InputNode,
+    SelectNode,
     SpacerNode,
     TextNode,
 } from "../domain/schema";
@@ -206,6 +207,47 @@ const buildCheckboxView = (
     };
 };
 
+const buildSelectView = (
+    node: SelectNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    const { label, options, disabled } = node.props;
+    const selectElement: ViewElement = {
+        kind: "element",
+        tag: "select",
+        attrs: { disabled },
+        css: label.length === 0 ? sanitizeCss(styleCss) : {},
+        children: options.map((option) => ({
+            kind: "element",
+            tag: "option",
+            attrs: {},
+            css: {},
+            children: [textChild(option)],
+        })),
+    };
+
+    if (label.length === 0) {
+        return selectElement;
+    }
+
+    return {
+        kind: "element",
+        tag: "label",
+        attrs: {},
+        css: sanitizeCss(styleCss),
+        children: [
+            {
+                kind: "element",
+                tag: "span",
+                attrs: {},
+                css: {},
+                children: [textChild(label)],
+            },
+            selectElement,
+        ],
+    };
+};
+
 const buildSpacerView = (
     node: SpacerNode,
     styleCss: CSSProperties,
@@ -243,6 +285,8 @@ export const toNodeViewModel = (
             return buildInputView(node, styleCss);
         case "checkbox":
             return buildCheckboxView(node, styleCss);
+        case "select":
+            return buildSelectView(node, styleCss);
         case "spacer":
             return buildSpacerView(node, styleCss);
         default:

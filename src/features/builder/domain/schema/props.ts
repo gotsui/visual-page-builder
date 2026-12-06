@@ -55,6 +55,13 @@ export const CheckboxPropsSchema = z.object({
 });
 export type CheckboxProps = z.infer<typeof CheckboxPropsSchema>;
 
+export const SelectPropsSchema = z.object({
+    label: z.string().default("選択してください"),
+    options: z.array(z.string()).default(["選択肢1", "選択肢2"]),
+    disabled: z.boolean().default(false),
+});
+export type SelectProps = z.infer<typeof SelectPropsSchema>;
+
 export const SpacerPropsSchema = z.object({
     size: z.number().min(0).default(16),
 });

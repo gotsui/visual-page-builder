@@ -326,7 +326,7 @@ pages テーブル（論理）
 |項目|型のイメージ|必須|説明|
 |-|-|-|-|
 |id|文字列|○|ノード一意識別子|
-|type|ノード種別|○|container / text / button / image / input / spacer など|
+|type|ノード種別|○|container / text / button / image / input / checkbox / select / spacer など|
 |props|オブジェクト|○|種別固有のプロパティ|
 |styles|レスポンシブスタイル|○|見た目のスタイル（ブレークポイント別）|
 |layout|レイアウト設定|△|主にcontainerで使用|
@@ -343,6 +343,8 @@ pages テーブル（論理）
 |button|ボタン|label（文字列）, variant（primary/secondary/outline）|×|
 |image|画像|src（URL）, alt（文字列）, objectFit|×|
 |input|入力欄|placeholder, inputType（text/email/passwordなど）|×|
+|checkbox|チェックボックス|label, checked, disabled|×|
+|select|選択欄|label, options（選択肢）, disabled|×|
 |spacer|余白|size（数値）|×|
 
 ※ 将来の拡張を容易にするため、種別追加時は「定義レジストリ」に追加するだけで対応可能な構造とする。

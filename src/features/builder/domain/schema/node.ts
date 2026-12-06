@@ -10,6 +10,8 @@ import {
     ImagePropsSchema,
     InputProps,
     InputPropsSchema,
+    SelectProps,
+    SelectPropsSchema,
     SpacerProps,
     SpacerPropsSchema,
     TextProps,
@@ -24,6 +26,7 @@ export const nodeTypes = [
     "image",
     "input",
     "checkbox",
+    "select",
     "spacer",
 ] as const;
 
@@ -70,6 +73,13 @@ export const CheckboxNodeSchema = z.object({
 });
 export type CheckboxNode = z.infer<typeof CheckboxNodeSchema>;
 
+export const SelectNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("select"),
+    props: SelectPropsSchema,
+});
+export type SelectNode = z.infer<typeof SelectNodeSchema>;
+
 export const SpacerNodeSchema = z.object({
     ...baseNodeFields,
     type: z.literal("spacer"),
@@ -83,6 +93,7 @@ export type LeafNode =
     | ImageNode
     | InputNode
     | CheckboxNode
+    | SelectNode
     | SpacerNode;
 
 export type ContainerNode = {
@@ -123,6 +134,7 @@ export const BuilderNodeSchema: z.ZodType<BuilderNode> = z.discriminatedUnion("t
     ImageNodeSchema,
     InputNodeSchema,
     CheckboxNodeSchema,
+    SelectNodeSchema,
     SpacerNodeSchema,
 ]);
 
@@ -141,5 +153,6 @@ export type PropsByType = {
     image: ImageProps;
     input: InputProps;
     checkbox: CheckboxProps;
+    select: SelectProps;
     spacer: SpacerProps;
 };
