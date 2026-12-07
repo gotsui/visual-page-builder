@@ -1,7 +1,7 @@
 "use client";
 
 import { CSSProperties, MouseEvent } from "react";
-import { BuilderNode, isContainerNode } from "../../domain/schema";
+import { BuilderNode, isChildrenNode, isContainerNode } from "../../domain/schema";
 import { useDocumentStore } from "../../store/document-context";
 import {
     layoutToCssObject,
@@ -31,7 +31,7 @@ const NodeRenderer = ({
     const baseCss = styleValueToCssObject(resolved);
     const layoutCss = isContainerNode(node) ? layoutToCssObject(node.layout) : undefined;
     const fullWidthCss: CSSProperties =
-        isContainerNode(node)
+        isChildrenNode(node)
             ? { width: node.props.fullWidth ? "100%" : "auto" }
             : {};
 
@@ -74,7 +74,7 @@ const NodeRenderer = ({
             ? "outline outline-1 outline-blue-300 outline-offset-1"
             : "outline outline-1 outline-dashed outline-slate-200 outline-offset-0";
 
-    const childNodes = isContainerNode(node)
+    const childNodes = isChildrenNode(node)
         ? <ContainerChildren node={node} isEdit={isEdit} />
         : undefined;
 
@@ -90,7 +90,7 @@ const NodeRenderer = ({
             data-root={isRoot ? "true" : undefined}
             className={`relative ${outlineClass}`}
             style={
-                isContainerNode(node) && node.props.fullWidth
+                isChildrenNode(node) && node.props.fullWidth
                     ? { width: "100%" }
                     : undefined
             }

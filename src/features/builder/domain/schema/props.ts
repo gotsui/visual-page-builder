@@ -22,6 +22,13 @@ export const ContainerPropsSchema = z.object({
 });
 export type ContainerProps = z.infer<typeof ContainerPropsSchema>;
 
+export const AccordionPropsSchema = z.object({
+    title: z.string().default("アコーディオン"),
+    defaultOpen: z.boolean().default(false),
+    fullWidth: z.boolean().default(false),
+});
+export type AccordionProps = z.infer<typeof AccordionPropsSchema>;
+
 export const TextPropsSchema = z.object({
     content: z.string().default("テキスト"),
     tag: TextTagSchema.default("p"),

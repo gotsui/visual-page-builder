@@ -1,7 +1,9 @@
 import {
     assertNever,
+    ChildrenNode,
     BuilderNode,
     ContainerNode,
+    isChildrenNode,
     isContainerNode,
     LayoutConfig,
     NodePropsUpdate,
@@ -19,7 +21,7 @@ const mapNode = (
         return updater(node);
     }
 
-    if (!isContainerNode(node)) {
+    if (!isChildrenNode(node)) {
         return node;
     }
 
@@ -52,7 +54,7 @@ const removeFromTree = (
         return null;
     }
 
-    if (!isContainerNode(node)) {
+    if (!isChildrenNode(node)) {
         return node;
     }
 
@@ -74,7 +76,7 @@ const insertIntoTree = (
     node: BuilderNode,
 ): ContainerNode => {
     return mapTree(root, parentId, (parent) => {
-        if (!isContainerNode(parent)) {
+        if (!isChildrenNode(parent)) {
             return parent;
         }
 
@@ -100,7 +102,7 @@ const isDescendant = (
 
     const ancestor = findNode(root, ancestorId);
 
-    if (!ancestor || !isContainerNode(ancestor)) {
+    if (!ancestor || !isChildrenNode(ancestor)) {
         return false;
     }
 
@@ -117,7 +119,7 @@ const isDescendant = (
             return true;
         }
 
-        if (isContainerNode(current)) {
+        if (isChildrenNode(current)) {
             stack.push(...current.children);
         }
     }
@@ -133,7 +135,7 @@ export const findNode = (
         return root;
     }
 
-    if (!isContainerNode(root)) {
+    if (!isChildrenNode(root)) {
         return null;
     }
 
@@ -151,8 +153,8 @@ export const findNode = (
 export const findParent = (
     root: BuilderNode,
     id: string,
-): ContainerNode | null => {
-    if (!isContainerNode(root)) {
+): ChildrenNode | null => {
+    if (!isChildrenNode(root)) {
         return null;
     }
 
@@ -192,7 +194,7 @@ export const addNode = (
 ): ContainerNode => {
     const parent = findNode(root, parentId);
 
-    if (!parent || !isContainerNode(parent)) {
+    if (!parent || !isChildrenNode(parent)) {
         return root;
     }
 
@@ -229,7 +231,7 @@ export const moveNode = (
     const node = findNode(root, nodeId);
     const toParent = findNode(root, toParentId);
 
-    if (!node || !toParent || !isContainerNode(toParent)) {
+    if (!node || !toParent || !isChildrenNode(toParent)) {
         return root;
     }
 
@@ -250,7 +252,7 @@ export const moveNode = (
 
     const parentAfter = findNode(without, toParentId);
     const maxIndex =
-        parentAfter && isContainerNode(parentAfter) ? parentAfter.children.length : 0;
+        parentAfter && isChildrenNode(parentAfter) ? parentAfter.children.length : 0;
     const insertIndex = Math.max(0, Math.min(toIndex, maxIndex));
 
     return insertIntoTree(without, toParentId, insertIndex, node);
@@ -263,6 +265,8 @@ const applyPropsUpdate = (
     switch (update.nodeType) {
         case "container":
             return node.type === "container" ? { ...node, props: update.props } : node;
+        case "accordion":
+            return node.type === "accordion" ? { ...node, props: update.props } : node;
         case "text":
             return node.type === "text" ? { ...node, props: update.props } : node;
         case "button":
@@ -316,7 +320,7 @@ export const updateContainerLayout = (
     layout: Partial<LayoutConfig>,
 ): ContainerNode => {
     return mapTree(root, id, (node) => {
-        if (!isContainerNode(node)) {
+        if (!isChildrenNode(node)) {
             return node;
         }
 

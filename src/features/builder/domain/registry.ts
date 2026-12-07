@@ -12,7 +12,7 @@ export type ComponentDefinition<T extends NodeType = NodeType> = {
     label: string;
     description?: string;
     category: PaletteCategory;
-    canHaveChildren: T extends "container" ? true : false;
+    canHaveChildren: T extends "container" | "accordion" ? true : false;
     createDefault: () => Omit<NodeOf<T>, "id">;
 };
 
@@ -30,6 +30,20 @@ export const componentRegistry: ComponentRegistry = {
         createDefault: () => ({
             type: "container",
             props: { fullWidth: false },
+            style: createDefaultStyle(),
+            layout: createDefaultLayout(),
+            children: [],
+        }),
+    },
+    accordion: {
+        type: "accordion",
+        label: "アコーディオン",
+        description: "開閉できるコンテンツ領域",
+        category: "basic",
+        canHaveChildren: true,
+        createDefault: () => ({
+            type: "accordion",
+            props: { title: "アコーディオン", defaultOpen: false, fullWidth: false },
             style: createDefaultStyle(),
             layout: createDefaultLayout(),
             children: [],

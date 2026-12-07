@@ -1,5 +1,7 @@
 import { z } from "zod";
 import {
+    AccordionProps,
+    AccordionPropsSchema,
     ButtonProps,
     ButtonPropsSchema,
     CheckboxProps,
@@ -23,6 +25,7 @@ import { LayoutConfig, LayoutConfigSchema, ResponsiveStyle, ResponsiveStyleSchem
 
 export const nodeTypes = [
     "container",
+    "accordion",
     "text",
     "button",
     "image",
@@ -116,7 +119,17 @@ export type ContainerNode = {
     children: BuilderNode[];
 };
 
-export type BuilderNode = ContainerNode | LeafNode;
+export type AccordionNode = {
+    id: string;
+    type: "accordion";
+    props: AccordionProps;
+    style: ResponsiveStyle;
+    layout: LayoutConfig;
+    children: BuilderNode[];
+};
+
+export type ChildrenNode = ContainerNode | AccordionNode;
+export type BuilderNode = ChildrenNode | LeafNode;
 
 export type NodeOf<T extends NodeType> = Extract<BuilderNode, { type: T }>;
 export type NodePropsOf<T extends NodeType> = NodeOf<T>["props"];
@@ -138,8 +151,19 @@ export const ContainerNodeSchema = z.object({
     },
 });
 
+export const AccordionNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("accordion"),
+    props: AccordionPropsSchema,
+    layout: LayoutConfigSchema,
+    get children(): z.ZodArray<z.ZodType<BuilderNode>> {
+        return z.array(BuilderNodeSchema);
+    },
+});
+
 export const BuilderNodeSchema: z.ZodType<BuilderNode> = z.discriminatedUnion("type", [
     ContainerNodeSchema,
+    AccordionNodeSchema,
     TextNodeSchema,
     ButtonNodeSchema,
     ImageNodeSchema,
@@ -154,12 +178,17 @@ export const isContainerNode = (node: BuilderNode): node is ContainerNode => {
     return node.type === "container";
 };
 
+export const isChildrenNode = (node: BuilderNode): node is ChildrenNode => {
+    return node.type === "container" || node.type === "accordion";
+};
+
 export const assertNever = (value: never): never => {
     throw new Error(`未対応のケースです: ${JSON.stringify(value)}`);
 };
 
 export type PropsByType = {
     container: ContainerProps;
+    accordion: AccordionProps;
     text: TextProps;
     button: ButtonProps;
     image: ImageProps;

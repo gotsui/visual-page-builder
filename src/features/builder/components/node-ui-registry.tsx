@@ -10,6 +10,7 @@ import {
     NodeType,
 } from "../domain/schema";
 import ButtonNodeView from "./canvas/nodes/ButtonNodeView";
+import AccordionNodeView from "./canvas/nodes/AccordionNodeView";
 import CheckboxNodeView from "./canvas/nodes/CheckboxNodeView";
 import ContainerNodeView from "./canvas/nodes/ContainerNodeView";
 import ImageNodeView from "./canvas/nodes/ImageNodeView";
@@ -19,6 +20,7 @@ import SelectNodeView from "./canvas/nodes/SelectNodeView";
 import SpacerNodeView from "./canvas/nodes/SpacerNodeView";
 import TextNodeView from "./canvas/nodes/TextNodeView";
 import ButtonPropsEditor from "./inspector/editors/ButtonPropsEditor";
+import AccordionPropsEditor from "./inspector/editors/AccordionPropsEditor";
 import CheckboxPropsEditor from "./inspector/editors/CheckboxPropsEditor";
 import ContainerPropsEditor from "./inspector/editors/ContainerPropsEditor";
 import ImagePropsEditor from "./inspector/editors/ImagePropsEditor";
@@ -47,6 +49,7 @@ type NodeUiEntry<T extends NodeType> = {
 
 export const nodeUiRegistry: { [K in NodeType]: NodeUiEntry<K> } = {
     container: { View: ContainerNodeView, Editor: ContainerPropsEditor },
+    accordion: { View: AccordionNodeView, Editor: AccordionPropsEditor },
     text: { View: TextNodeView, Editor: TextPropsEditor },
     button: { View: ButtonNodeView, Editor: ButtonPropsEditor },
     image: { View: ImageNodeView, Editor: ImagePropsEditor },
@@ -66,6 +69,14 @@ export const renderNodeView = (
     switch (node.type) {
         case "container": {
             const { View } = nodeUiRegistry.container;
+            return (
+                <View node={node} style={style} isEdit={isEdit}>
+                    {children}
+                </View>
+            );
+        }
+        case "accordion": {
+            const { View } = nodeUiRegistry.accordion;
             return (
                 <View node={node} style={style} isEdit={isEdit}>
                     {children}
@@ -121,6 +132,16 @@ export const renderNodeEditor = (
                     key={node.id}
                     node={node}
                     onCommitProps={(props) => onCommit({ nodeType: "container", props })}
+                />
+            );
+        }
+        case "accordion": {
+            const { Editor } = nodeUiRegistry.accordion;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "accordion", props })}
                 />
             );
         }

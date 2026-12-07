@@ -6,11 +6,11 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import SortableNode from "../../dnd/SortableNode";
-import { ContainerNode } from "../../domain/schema";
+import { ChildrenNode } from "../../domain/schema";
 import NodeRenderer from "./NodeRenderer";
 
 type ContainerChildrenProps = {
-    node: ContainerNode;
+    node: ChildrenNode;
     isEdit: boolean;
 };
 
@@ -46,7 +46,10 @@ const ContainerChildren = ({
                 <SortableNode
                     key={child.id}
                     id={child.id}
-                    fullWidth={child.type === "container" && child.props.fullWidth}
+                    fullWidth={
+                        (child.type === "container" || child.type === "accordion") &&
+                        child.props.fullWidth
+                    }
                 >
                     <NodeRenderer node={child} />
                 </SortableNode>

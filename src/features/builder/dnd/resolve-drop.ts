@@ -1,4 +1,4 @@
-import { ContainerNode, isContainerNode } from "../domain/schema";
+import { ContainerNode, isChildrenNode } from "../domain/schema";
 import { findNode, findParent } from "../domain/tree-operations";
 import { parseContainerDropId } from "./drag-data";
 
@@ -16,7 +16,7 @@ export const resolveDropTarget = (
     if (dropContainerId !== null) {
         const container = findNode(root, dropContainerId);
 
-        if (!container || !isContainerNode(container)) {
+        if (!container || !isChildrenNode(container)) {
             return null;
         }
 

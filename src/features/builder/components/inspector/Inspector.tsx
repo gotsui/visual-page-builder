@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { getComponentDefinition } from "../../domain/registry";
-import { isContainerNode, LayoutConfig, NodePropsUpdate } from "../../domain/schema";
+import { isChildrenNode, LayoutConfig, NodePropsUpdate } from "../../domain/schema";
 import { findNode } from "../../domain/tree-operations";
 import { useDocumentStore, useSelectedNode } from "../../store/document-context";
 import { renderNodeEditor } from "../node-ui-registry";
@@ -51,7 +51,7 @@ const Inspector = () => {
                     </h3>
                     {renderNodeEditor(liveNode, (update) => commitProps(liveNode.id, update))}
                 </section>
-                {isContainerNode(liveNode) ? (
+                {isChildrenNode(liveNode) ? (
                     <LayoutEditor
                         key={liveNode.id}
                         layout={liveNode.layout}

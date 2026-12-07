@@ -326,7 +326,7 @@ pages テーブル（論理）
 |項目|型のイメージ|必須|説明|
 |-|-|-|-|
 |id|文字列|○|ノード一意識別子|
-|type|ノード種別|○|container / text / button / image / input / checkbox / select / spacer など|
+|type|ノード種別|○|container / accordion / text / button / image / input / checkbox / select / spacer など|
 |props|オブジェクト|○|種別固有のプロパティ|
 |styles|レスポンシブスタイル|○|見た目のスタイル（ブレークポイント別）|
 |layout|レイアウト設定|△|主にcontainerで使用|
@@ -339,6 +339,7 @@ pages テーブル（論理）
 |種別|用途|主な固有プロパティ|子を持てるか|
 |-|-|-|-|
 |container|グループ（div相当）|なし（または意味付け用のrole）|○|
+|accordion|開閉できるコンテンツ領域|title, defaultOpen, fullWidth|○|
 |text|テキスト|content（文字列）, tag（p/h1/h2/h3/span）|×|
 |button|ボタン|label（文字列）, variant（primary/secondary/outline）|×|
 |image|画像|src（URL）, alt（文字列）, objectFit|×|

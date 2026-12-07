@@ -1,5 +1,6 @@
 import { CSSProperties } from "react";
 import {
+    AccordionNode,
     assertNever,
     Breakpoint,
     BuilderNode,
@@ -65,6 +66,37 @@ const buildContainerView = (
             { width: node.props.fullWidth ? "100%" : "auto" },
         )),
         children: node.children.map((child): ViewChild => ({ kind: "node", node: child })),
+    };
+};
+
+const buildAccordionView = (
+    node: AccordionNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    return {
+        kind: "element",
+        tag: "details",
+        attrs: { open: node.props.defaultOpen },
+        css: sanitizeCss(mergeCss(
+            styleCss,
+            { width: node.props.fullWidth ? "100%" : "auto" },
+        )),
+        children: [
+            {
+                kind: "element",
+                tag: "summary",
+                attrs: {},
+                css: {},
+                children: [textChild(node.props.title)],
+            },
+            {
+                kind: "element",
+                tag: "div",
+                attrs: {},
+                css: sanitizeCss(layoutToCssObject(node.layout)),
+                children: node.children.map((child): ViewChild => ({ kind: "node", node: child })),
+            },
+        ],
     };
 };
 
@@ -329,6 +361,8 @@ export const toNodeViewModel = (
     switch (node.type) {
         case "container":
             return buildContainerView(node, styleCss);
+        case "accordion":
+            return buildAccordionView(node, styleCss);
         case "text":
             return buildTextView(node, styleCss);
         case "button":
