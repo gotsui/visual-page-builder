@@ -8,6 +8,7 @@ import {
     ContainerNode,
     ImageNode,
     InputNode,
+    RadioNode,
     SelectNode,
     SpacerNode,
     TextNode,
@@ -207,6 +208,59 @@ const buildCheckboxView = (
     };
 };
 
+const buildRadioView = (
+    node: RadioNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    const { label, options, selected, disabled } = node.props;
+    const radioName = `radio-${node.id}`;
+
+    return {
+        kind: "element",
+        tag: "div",
+        attrs: { role: "radiogroup" },
+        css: sanitizeCss(styleCss),
+        children: [
+            ...(label.length > 0
+                ? [{
+                    kind: "element" as const,
+                    tag: "span",
+                    attrs: {},
+                    css: {},
+                    children: [textChild(label)],
+                }]
+                : []),
+            ...options.map((option, index): ViewElement => ({
+                kind: "element",
+                tag: "label",
+                attrs: {},
+                css: {},
+                children: [
+                    {
+                        kind: "void",
+                        tag: "input",
+                        attrs: {
+                            type: "radio",
+                            name: radioName,
+                            value: option,
+                            checked: selected === option || (selected.length === 0 && index === 0),
+                            disabled,
+                        },
+                        css: {},
+                    },
+                    {
+                        kind: "element",
+                        tag: "span",
+                        attrs: {},
+                        css: {},
+                        children: [textChild(option)],
+                    },
+                ],
+            })),
+        ],
+    };
+};
+
 const buildSelectView = (
     node: SelectNode,
     styleCss: CSSProperties,
@@ -285,6 +339,8 @@ export const toNodeViewModel = (
             return buildInputView(node, styleCss);
         case "checkbox":
             return buildCheckboxView(node, styleCss);
+        case "radio":
+            return buildRadioView(node, styleCss);
         case "select":
             return buildSelectView(node, styleCss);
         case "spacer":

@@ -14,6 +14,7 @@ import CheckboxNodeView from "./canvas/nodes/CheckboxNodeView";
 import ContainerNodeView from "./canvas/nodes/ContainerNodeView";
 import ImageNodeView from "./canvas/nodes/ImageNodeView";
 import InputNodeView from "./canvas/nodes/InputNodeView";
+import RadioNodeView from "./canvas/nodes/RadioNodeView";
 import SelectNodeView from "./canvas/nodes/SelectNodeView";
 import SpacerNodeView from "./canvas/nodes/SpacerNodeView";
 import TextNodeView from "./canvas/nodes/TextNodeView";
@@ -22,6 +23,7 @@ import CheckboxPropsEditor from "./inspector/editors/CheckboxPropsEditor";
 import ContainerPropsEditor from "./inspector/editors/ContainerPropsEditor";
 import ImagePropsEditor from "./inspector/editors/ImagePropsEditor";
 import InputPropsEditor from "./inspector/editors/InputPropsEditor";
+import RadioPropsEditor from "./inspector/editors/RadioPropsEditor";
 import SelectPropsEditor from "./inspector/editors/SelectPropsEditor";
 import SpacerPropsEditor from "./inspector/editors/SpacerPropsEditor";
 import TextPropsEditor from "./inspector/editors/TextPropsEditor";
@@ -50,6 +52,7 @@ export const nodeUiRegistry: { [K in NodeType]: NodeUiEntry<K> } = {
     image: { View: ImageNodeView, Editor: ImagePropsEditor },
     input: { View: InputNodeView, Editor: InputPropsEditor },
     checkbox: { View: CheckboxNodeView, Editor: CheckboxPropsEditor },
+    radio: { View: RadioNodeView, Editor: RadioPropsEditor },
     select: { View: SelectNodeView, Editor: SelectPropsEditor },
     spacer: { View: SpacerNodeView, Editor: SpacerPropsEditor },
 };
@@ -87,6 +90,10 @@ export const renderNodeView = (
         }
         case "checkbox": {
             const { View } = nodeUiRegistry.checkbox;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        case "radio": {
+            const { View } = nodeUiRegistry.radio;
             return <View node={node} style={style} isEdit={isEdit} />;
         }
         case "select": {
@@ -164,6 +171,16 @@ export const renderNodeEditor = (
                     key={node.id}
                     node={node}
                     onCommitProps={(props) => onCommit({ nodeType: "checkbox", props })}
+                />
+            );
+        }
+        case "radio": {
+            const { Editor } = nodeUiRegistry.radio;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "radio", props })}
                 />
             );
         }

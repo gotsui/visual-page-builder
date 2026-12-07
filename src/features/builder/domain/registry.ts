@@ -91,6 +91,22 @@ export const componentRegistry: ComponentRegistry = {
             style: createDefaultStyle(),
         }),
     },
+    radio: {
+        type: "radio",
+        label: "ラジオボタン",
+        category: "form",
+        canHaveChildren: false,
+        createDefault: () => ({
+            type: "radio",
+            props: {
+                label: "ラジオボタン",
+                options: ["選択肢1", "選択肢2"],
+                selected: "選択肢1",
+                disabled: false,
+            },
+            style: createDefaultStyle(),
+        }),
+    },
     select: {
         type: "select",
         label: "セレクト",

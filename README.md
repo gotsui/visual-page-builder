@@ -344,6 +344,7 @@ pages テーブル（論理）
 |image|画像|src（URL）, alt（文字列）, objectFit|×|
 |input|入力欄|placeholder, inputType（text/email/passwordなど）|×|
 |checkbox|チェックボックス|label, checked, disabled|×|
+|radio|ラジオボタン|label, options（選択肢）, selected（初期選択）, disabled|×|
 |select|選択欄|label, options（選択肢）, disabled|×|
 |spacer|余白|size（数値）|×|
 

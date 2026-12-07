@@ -273,6 +273,8 @@ const applyPropsUpdate = (
             return node.type === "input" ? { ...node, props: update.props } : node;
         case "checkbox":
             return node.type === "checkbox" ? { ...node, props: update.props } : node;
+        case "radio":
+            return node.type === "radio" ? { ...node, props: update.props } : node;
         case "select":
             return node.type === "select" ? { ...node, props: update.props } : node;
         case "spacer":

@@ -10,6 +10,8 @@ import {
     ImagePropsSchema,
     InputProps,
     InputPropsSchema,
+    RadioProps,
+    RadioPropsSchema,
     SelectProps,
     SelectPropsSchema,
     SpacerProps,
@@ -26,6 +28,7 @@ export const nodeTypes = [
     "image",
     "input",
     "checkbox",
+    "radio",
     "select",
     "spacer",
 ] as const;
@@ -73,6 +76,13 @@ export const CheckboxNodeSchema = z.object({
 });
 export type CheckboxNode = z.infer<typeof CheckboxNodeSchema>;
 
+export const RadioNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("radio"),
+    props: RadioPropsSchema,
+});
+export type RadioNode = z.infer<typeof RadioNodeSchema>;
+
 export const SelectNodeSchema = z.object({
     ...baseNodeFields,
     type: z.literal("select"),
@@ -93,6 +103,7 @@ export type LeafNode =
     | ImageNode
     | InputNode
     | CheckboxNode
+    | RadioNode
     | SelectNode
     | SpacerNode;
 
@@ -134,6 +145,7 @@ export const BuilderNodeSchema: z.ZodType<BuilderNode> = z.discriminatedUnion("t
     ImageNodeSchema,
     InputNodeSchema,
     CheckboxNodeSchema,
+    RadioNodeSchema,
     SelectNodeSchema,
     SpacerNodeSchema,
 ]);
@@ -153,6 +165,7 @@ export type PropsByType = {
     image: ImageProps;
     input: InputProps;
     checkbox: CheckboxProps;
+    radio: RadioProps;
     select: SelectProps;
     spacer: SpacerProps;
 };
