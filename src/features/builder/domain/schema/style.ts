@@ -16,12 +16,18 @@ export const layoutDirections = ["row", "column"] as const;
 export const LayoutDirectionSchema = z.enum(layoutDirections);
 export type LayoutDirection = z.infer<typeof LayoutDirectionSchema>;
 
+export const layoutTypes = ["flex", "grid"] as const;
+export const LayoutTypeSchema = z.enum(layoutTypes);
+export type LayoutType = z.infer<typeof LayoutTypeSchema>;
+
 export const LayoutConfigSchema = z.object({
+    display: LayoutTypeSchema.default("flex"),
     direction: LayoutDirectionSchema.default("column"),
     justify: JustifySchema.default("start"),
     align: AlignSchema.default("start"),
     gap: z.number().min(0).default(4),
     wrap: z.boolean().default(false),
+    gridColumns: z.number().int().min(1).max(12).default(3),
 });
 export type LayoutConfig = z.infer<typeof LayoutConfigSchema>;
 

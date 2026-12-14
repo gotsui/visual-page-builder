@@ -39,6 +39,22 @@ export const layoutToCssObject = (layout: LayoutConfig | undefined): CSSProperti
         };
     }
 
+    if (layout.display === "grid") {
+        return {
+            display: "grid",
+            gridTemplateColumns: `repeat(${layout.gridColumns}, minmax(0, 1fr))`,
+            alignItems: alignMap[layout.align],
+            justifyItems: layout.justify === "start"
+                ? "start"
+                : layout.justify === "center"
+                    ? "center"
+                    : layout.justify === "end"
+                        ? "end"
+                        : "stretch",
+            gap: spacingToPx(layout.gap),
+        };
+    }
+
     return {
         display: "flex",
         flexDirection: layout.direction,

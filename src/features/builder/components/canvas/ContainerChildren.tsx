@@ -2,6 +2,7 @@
 
 import {
     horizontalListSortingStrategy,
+    rectSortingStrategy,
     SortableContext,
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -19,14 +20,21 @@ const ContainerChildren = ({
     isEdit,
 }: ContainerChildrenProps) => {
     const childIds = node.children.map((child) => child.id);
-    const isRow = node.layout.direction === "row";
-    const strategy = isRow ? horizontalListSortingStrategy : verticalListSortingStrategy;
+    const strategy = node.layout.display === "grid"
+        ? rectSortingStrategy
+        : node.layout.direction === "row"
+            ? horizontalListSortingStrategy
+            : verticalListSortingStrategy;
 
     if (!isEdit) {
         return (
             <>
                 {node.children.map((child) => (
-                    <NodeRenderer key={child.id} node={child} />
+                    <NodeRenderer
+                        key={child.id}
+                        node={child}
+                        isGridItem={node.layout.display === "grid"}
+                    />
                 ))}
             </>
         );
@@ -46,12 +54,16 @@ const ContainerChildren = ({
                 <SortableNode
                     key={child.id}
                     id={child.id}
+                    gridItem={node.layout.display === "grid"}
                     fullWidth={
                         (child.type === "container" || child.type === "accordion") &&
                         child.props.fullWidth
                     }
                 >
-                    <NodeRenderer node={child} />
+                    <NodeRenderer
+                        node={child}
+                        isGridItem={node.layout.display === "grid"}
+                    />
                 </SortableNode>
             ))}
         </SortableContext>

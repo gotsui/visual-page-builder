@@ -42,7 +42,7 @@ export type ViewElement =
 export type ViewChild =
     | ViewElement
     | { kind: "text"; value: string }
-    | { kind: "node"; node: BuilderNode };
+    | { kind: "node"; node: BuilderNode; gridItem?: boolean };
 
 const textChild = (value: string): ViewChild => ({ kind: "text", value });
 
@@ -65,7 +65,11 @@ const buildContainerView = (
             layoutToCssObject(node.layout),
             { width: node.props.fullWidth ? "100%" : "auto" },
         )),
-        children: node.children.map((child): ViewChild => ({ kind: "node", node: child })),
+        children: node.children.map((child): ViewChild => ({
+            kind: "node",
+            node: child,
+            gridItem: node.layout.display === "grid",
+        })),
     };
 };
 
@@ -94,7 +98,11 @@ const buildAccordionView = (
                 tag: "div",
                 attrs: {},
                 css: sanitizeCss(layoutToCssObject(node.layout)),
-                children: node.children.map((child): ViewChild => ({ kind: "node", node: child })),
+                children: node.children.map((child): ViewChild => ({
+                    kind: "node",
+                    node: child,
+                    gridItem: node.layout.display === "grid",
+                })),
             },
         ],
     };
@@ -354,32 +362,48 @@ const buildSpacerView = (
 export const toNodeViewModel = (
     node: BuilderNode,
     breakpoint: Breakpoint = "lg",
+    isGridItem = false,
 ): ViewElement => {
     const resolved = resolveStyle(node.style, breakpoint);
     const styleCss = styleValueToCssObject(resolved);
 
-    switch (node.type) {
-        case "container":
-            return buildContainerView(node, styleCss);
-        case "accordion":
-            return buildAccordionView(node, styleCss);
-        case "text":
-            return buildTextView(node, styleCss);
-        case "button":
-            return buildButtonView(node, styleCss);
-        case "image":
-            return buildImageView(node, styleCss);
-        case "input":
-            return buildInputView(node, styleCss);
-        case "checkbox":
-            return buildCheckboxView(node, styleCss);
-        case "radio":
-            return buildRadioView(node, styleCss);
-        case "select":
-            return buildSelectView(node, styleCss);
-        case "spacer":
-            return buildSpacerView(node, styleCss);
-        default:
-            return assertNever(node);
-    }
+    const element = (() => {
+        switch (node.type) {
+            case "container":
+                return buildContainerView(node, styleCss);
+            case "accordion":
+                return buildAccordionView(node, styleCss);
+            case "text":
+                return buildTextView(node, styleCss);
+            case "button":
+                return buildButtonView(node, styleCss);
+            case "image":
+                return buildImageView(node, styleCss);
+            case "input":
+                return buildInputView(node, styleCss);
+            case "checkbox":
+                return buildCheckboxView(node, styleCss);
+            case "radio":
+                return buildRadioView(node, styleCss);
+            case "select":
+                return buildSelectView(node, styleCss);
+            case "spacer":
+                return buildSpacerView(node, styleCss);
+            default:
+                return assertNever(node);
+        }
+    })();
+
+    return isGridItem
+        ? {
+            ...element,
+            css: {
+                ...element.css,
+                width: element.css.width ?? "100%",
+                minWidth: 0,
+                maxWidth: "100%",
+                boxSizing: "border-box",
+            },
+        }
+        : element;
 };

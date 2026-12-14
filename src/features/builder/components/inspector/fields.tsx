@@ -59,6 +59,7 @@ type NumberFieldProps = {
     label: string;
     value: number;
     min?: number;
+    max?: number;
     onChange: (value: number) => void;
     onBlur: () => void;
 };
@@ -67,6 +68,7 @@ export const NumberField = ({
     label,
     value,
     min = 0,
+    max,
     onChange,
     onBlur,
 }: NumberFieldProps) => {
@@ -75,11 +77,15 @@ export const NumberField = ({
             <input
                 type="number"
                 min={min}
+                max={max}
                 className={inputClassName}
                 value={value}
                 onChange={(e) => {
                     const parsed = Number(e.target.value);
-                    onChange(Number.isFinite(parsed) ? parsed : min);
+                    const bounded = Number.isFinite(parsed)
+                        ? (max === undefined ? parsed : Math.min(max, parsed))
+                        : min;
+                    onChange(Math.max(min, bounded));
                 }}
                 onBlur={onBlur}
             />

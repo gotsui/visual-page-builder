@@ -117,7 +117,11 @@ const emitChild = (
             return `${pad}${formatText(child.value, ctx.format)}`;
         }
         case "node":
-            return emitViewElement(toNodeViewModel(child.node, "lg"), ctx, depth);
+            return emitViewElement(
+                toNodeViewModel(child.node, "lg", child.gridItem),
+                ctx,
+                depth,
+            );
         case "element":
         case "void":
             return emitViewElement(child, ctx, depth);

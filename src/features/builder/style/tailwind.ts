@@ -215,8 +215,26 @@ export const cssPropertiesToTailwind = (css: CSSProperties): string => {
     if (css.flexWrap) {
         push(flexWrapClass[String(css.flexWrap)]);
     }
+    if (css.gridTemplateColumns) {
+        const val = String(css.gridTemplateColumns);
+        const repeatMatch = /^repeat\((\d+),\s*minmax\(0,\s*1fr\)\)$/.exec(val);
+        if (repeatMatch) {
+            push(`grid-cols-${repeatMatch[1]}`);
+        } else {
+            push(`grid-cols-[${arbitrary(val)}]`);
+        }
+    }
     if (css.justifyContent) {
         push(justifyContentClass[String(css.justifyContent)]);
+    }
+    if (css.justifyItems) {
+        const justifyItemsClass: Record<string, string> = {
+            start: "justify-items-start",
+            center: "justify-items-center",
+            end: "justify-items-end",
+            stretch: "justify-items-stretch",
+        };
+        push(justifyItemsClass[String(css.justifyItems)]);
     }
     if (css.alignItems) {
         push(alignItemClass[String(css.alignItems)]);

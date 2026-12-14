@@ -9,6 +9,7 @@ type SortableNodeProps = {
     id: string;
     disabled?: boolean;
     fullWidth?: boolean;
+    gridItem?: boolean;
     children: ReactNode;
 };
 
@@ -16,6 +17,7 @@ const SortableNode = ({
     id,
     disabled = false,
     fullWidth = false,
+    gridItem = false,
     children,
 }: SortableNodeProps) => {
     const {
@@ -39,6 +41,9 @@ const SortableNode = ({
         transition,
         opacity: isDragging ? 0.4 : 1,
         position: "relative",
+        ...(gridItem
+            ? { width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" as const }
+            : {}),
         ...(fullWidth ? { width: "100%" } : {}),
     };
 

@@ -14,11 +14,13 @@ import ContainerChildren from "./ContainerChildren";
 type NodeRendererProps = {
     node: BuilderNode;
     isRoot?: boolean;
+    isGridItem?: boolean;
 };
 
 const NodeRenderer = ({
     node,
     isRoot = false,
+    isGridItem = false,
 }: NodeRendererProps) => {
     const { state, selectNode, dispatch } = useDocumentStore();
     const { selectedNodeId, hoveredNodeId, previewMode, previewBreakpoint } = state.ui;
@@ -39,6 +41,14 @@ const NodeRenderer = ({
         ...baseCss,
         ...layoutCss,
         ...fullWidthCss,
+        ...(isGridItem
+            ? {
+                width: baseCss.width ?? "100%",
+                minWidth: 0,
+                maxWidth: "100%",
+                boxSizing: "border-box",
+            }
+            : {}),
     };
 
     const handleClick = (e: MouseEvent) => {
@@ -89,11 +99,11 @@ const NodeRenderer = ({
             data-node-id={node.id}
             data-root={isRoot ? "true" : undefined}
             className={`relative ${outlineClass}`}
-            style={
-                isChildrenNode(node) && node.props.fullWidth
+            style={isGridItem
+                ? { width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }
+                : isChildrenNode(node) && node.props.fullWidth
                     ? { width: "100%" }
-                    : undefined
-            }
+                    : undefined}
             onClick={handleClick}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}

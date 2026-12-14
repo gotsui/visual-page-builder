@@ -7,6 +7,7 @@ import {
     justifyOptions,
     LayoutConfig,
     LayoutDirection,
+    LayoutType,
 } from "../../domain/schema";
 import { NumberField, SelectField, SelectOption } from "./fields";
 import { useLocalDraft } from "./useLocalDraft";
@@ -19,6 +20,11 @@ const directionOptions: readonly SelectOption<LayoutDirection>[] = [
 const wrapOptions: readonly SelectOption<"true" | "false">[] = [
     { value: "false", label: "しない" },
     { value: "true", label: "する" },
+];
+
+const layoutTypeOptions: readonly SelectOption<LayoutType>[] = [
+    { value: "flex", label: "フレックス (flex)" },
+    { value: "grid", label: "グリッド (grid)" },
 ];
 
 type LayoutEditorProps = {
@@ -34,22 +40,51 @@ const LayoutEditor = ({ layout, onCommitLayout }: LayoutEditorProps) => {
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
                 レイアウト
             </h3>
-            <SelectField<LayoutDirection>
-                label="方向"
-                value={draft.direction}
-                options={directionOptions}
-                onChange={(value) => setField("direction", value)}
+            <SelectField<LayoutType>
+                label="配置方法"
+                value={draft.display}
+                options={layoutTypeOptions}
+                onChange={(value) => setField("display", value)}
                 onBlur={commit}
             />
-            <SelectField<Justify>
-                label="主軸の寄せ"
-                value={draft.justify}
-                options={justifyOptions}
-                onChange={(value) => setField("justify", value)}
-                onBlur={commit}
-            />
+            {draft.display === "flex" ? (
+                <>
+                    <SelectField<LayoutDirection>
+                        label="方向"
+                        value={draft.direction}
+                        options={directionOptions}
+                        onChange={(value) => setField("direction", value)}
+                        onBlur={commit}
+                    />
+                    <SelectField<Justify>
+                        label="主軸の寄せ"
+                        value={draft.justify}
+                        options={justifyOptions}
+                        onChange={(value) => setField("justify", value)}
+                        onBlur={commit}
+                    />
+                </>
+            ) : (
+                <>
+                    <NumberField
+                        label="列数"
+                        value={draft.gridColumns}
+                        min={1}
+                        max={12}
+                        onChange={(value) => setField("gridColumns", value)}
+                        onBlur={commit}
+                    />
+                    <SelectField<Justify>
+                        label="水平方向の寄せ"
+                        value={draft.justify}
+                        options={justifyOptions}
+                        onChange={(value) => setField("justify", value)}
+                        onBlur={commit}
+                    />
+                </>
+            )}
             <SelectField<Align>
-                label="交差軸の寄せ"
+                label={draft.display === "grid" ? "垂直方向の寄せ" : "交差軸の寄せ"}
                 value={draft.align}
                 options={alignOptions}
                 onChange={(value) => setField("align", value)}
@@ -62,13 +97,15 @@ const LayoutEditor = ({ layout, onCommitLayout }: LayoutEditorProps) => {
                 onChange={(value) => setField("gap", value)}
                 onBlur={commit}
             />
-            <SelectField<"true" | "false">
-                label="折り返し"
-                value={draft.wrap ? "true" : "false"}
-                options={wrapOptions}
-                onChange={(value) => setField("wrap", value === "true")}
-                onBlur={commit}
-            />
+            {draft.display === "flex" ? (
+                <SelectField<"true" | "false">
+                    label="折り返し"
+                    value={draft.wrap ? "true" : "false"}
+                    options={wrapOptions}
+                    onChange={(value) => setField("wrap", value === "true")}
+                    onBlur={commit}
+                />
+            ) : null}
         </section>
     );
 };
