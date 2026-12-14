@@ -81,3 +81,16 @@ export const SpacerPropsSchema = z.object({
     size: z.number().min(0).default(16),
 });
 export type SpacerProps = z.infer<typeof SpacerPropsSchema>;
+
+export const TablePropsSchema = z.object({
+    caption: z.string().default(""),
+    headers: z.array(z.string()).default(["項目 1", "項目 2", "項目 3"]),
+    rows: z.array(z.array(z.string())).default([
+        ["データ 1", "データ 2", "データ 3"],
+        ["データ 4", "データ 5", "データ 6"],
+    ]),
+    showHeader: z.boolean().default(true),
+    bordered: z.boolean().default(true),
+    striped: z.boolean().default(true),
+});
+export type TableProps = z.infer<typeof TablePropsSchema>;

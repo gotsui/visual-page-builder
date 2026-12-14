@@ -18,6 +18,7 @@ import InputNodeView from "./canvas/nodes/InputNodeView";
 import RadioNodeView from "./canvas/nodes/RadioNodeView";
 import SelectNodeView from "./canvas/nodes/SelectNodeView";
 import SpacerNodeView from "./canvas/nodes/SpacerNodeView";
+import TableNodeView from "./canvas/nodes/TableNodeView";
 import TextNodeView from "./canvas/nodes/TextNodeView";
 import ButtonPropsEditor from "./inspector/editors/ButtonPropsEditor";
 import AccordionPropsEditor from "./inspector/editors/AccordionPropsEditor";
@@ -28,6 +29,7 @@ import InputPropsEditor from "./inspector/editors/InputPropsEditor";
 import RadioPropsEditor from "./inspector/editors/RadioPropsEditor";
 import SelectPropsEditor from "./inspector/editors/SelectPropsEditor";
 import SpacerPropsEditor from "./inspector/editors/SpacerPropsEditor";
+import TablePropsEditor from "./inspector/editors/TablePropsEditor";
 import TextPropsEditor from "./inspector/editors/TextPropsEditor";
 
 export type NodeViewProps<T extends NodeType> = {
@@ -58,6 +60,7 @@ export const nodeUiRegistry: { [K in NodeType]: NodeUiEntry<K> } = {
     radio: { View: RadioNodeView, Editor: RadioPropsEditor },
     select: { View: SelectNodeView, Editor: SelectPropsEditor },
     spacer: { View: SpacerNodeView, Editor: SpacerPropsEditor },
+    table: { View: TableNodeView, Editor: TablePropsEditor },
 };
 
 export const renderNodeView = (
@@ -113,6 +116,10 @@ export const renderNodeView = (
         }
         case "spacer": {
             const { View } = nodeUiRegistry.spacer;
+            return <View node={node} style={style} isEdit={isEdit} />;
+        }
+        case "table": {
+            const { View } = nodeUiRegistry.table;
             return <View node={node} style={style} isEdit={isEdit} />;
         }
         default:
@@ -222,6 +229,16 @@ export const renderNodeEditor = (
                     key={node.id}
                     node={node}
                     onCommitProps={(props) => onCommit({ nodeType: "spacer", props })}
+                />
+            );
+        }
+        case "table": {
+            const { Editor } = nodeUiRegistry.table;
+            return (
+                <Editor
+                    key={node.id}
+                    node={node}
+                    onCommitProps={(props) => onCommit({ nodeType: "table", props })}
                 />
             );
         }

@@ -18,6 +18,8 @@ import {
     SelectPropsSchema,
     SpacerProps,
     SpacerPropsSchema,
+    TableProps,
+    TablePropsSchema,
     TextProps,
     TextPropsSchema,
 } from "./props";
@@ -34,6 +36,7 @@ export const nodeTypes = [
     "radio",
     "select",
     "spacer",
+    "table",
 ] as const;
 
 export const NodeTypeSchema = z.enum(nodeTypes);
@@ -100,6 +103,13 @@ export const SpacerNodeSchema = z.object({
 });
 export type SpacerNode = z.infer<typeof SpacerNodeSchema>;
 
+export const TableNodeSchema = z.object({
+    ...baseNodeFields,
+    type: z.literal("table"),
+    props: TablePropsSchema,
+});
+export type TableNode = z.infer<typeof TableNodeSchema>;
+
 export type LeafNode =
     | TextNode
     | ButtonNode
@@ -108,7 +118,8 @@ export type LeafNode =
     | CheckboxNode
     | RadioNode
     | SelectNode
-    | SpacerNode;
+    | SpacerNode
+    | TableNode;
 
 export type ContainerNode = {
     id: string;
@@ -172,6 +183,7 @@ export const BuilderNodeSchema: z.ZodType<BuilderNode> = z.discriminatedUnion("t
     RadioNodeSchema,
     SelectNodeSchema,
     SpacerNodeSchema,
+    TableNodeSchema,
 ]);
 
 export const isContainerNode = (node: BuilderNode): node is ContainerNode => {
@@ -197,4 +209,5 @@ export type PropsByType = {
     radio: RadioProps;
     select: SelectProps;
     spacer: SpacerProps;
+    table: TableProps;
 };

@@ -148,6 +148,28 @@ export const componentRegistry: ComponentRegistry = {
             style: createDefaultStyle(),
         }),
     },
+    table: {
+        type: "table",
+        label: "テーブル",
+        description: "行と列を持つ表",
+        category: "basic",
+        canHaveChildren: false,
+        createDefault: () => ({
+            type: "table",
+            props: {
+                caption: "",
+                headers: ["項目 1", "項目 2", "項目 3"],
+                rows: [
+                    ["データ 1", "データ 2", "データ 3"],
+                    ["データ 4", "データ 5", "データ 6"],
+                ],
+                showHeader: true,
+                bordered: true,
+                striped: true,
+            },
+            style: createDefaultStyle(),
+        }),
+    },
 };
 
 export const categoryOrder: readonly PaletteCategory[] = ["basic", "layout", "form"];

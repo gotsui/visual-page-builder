@@ -12,6 +12,7 @@ import {
     RadioNode,
     SelectNode,
     SpacerNode,
+    TableNode,
     TextNode,
 } from "../domain/schema";
 import {
@@ -359,6 +360,86 @@ const buildSpacerView = (
     };
 };
 
+const buildTableView = (
+    node: TableNode,
+    styleCss: CSSProperties,
+): ViewElement => {
+    const { caption, headers, rows, showHeader, bordered, striped } = node.props;
+    const columnCount = headers.length;
+    const children: ViewChild[] = [];
+
+    if (caption) {
+        children.push({
+            kind: "element",
+            tag: "caption",
+            attrs: {},
+            css: { textAlign: "left", marginBottom: "8px" },
+            children: [textChild(caption)],
+        });
+    }
+
+    if (showHeader) {
+        children.push({
+            kind: "element",
+            tag: "thead",
+            attrs: {},
+            css: {},
+            children: [{
+                kind: "element",
+                tag: "tr",
+                attrs: {},
+                css: {},
+                children: headers.map((header): ViewElement => ({
+                    kind: "element",
+                    tag: "th",
+                    attrs: {},
+                    css: {
+                        padding: "8px 12px",
+                        border: bordered ? "1px solid #cbd5e1" : undefined,
+                        background: "#f1f5f9",
+                        textAlign: "left",
+                    },
+                    children: [textChild(header)],
+                })),
+            }],
+        });
+    }
+
+    children.push({
+        kind: "element",
+        tag: "tbody",
+        attrs: {},
+        css: {},
+        children: rows.map((row, rowIndex): ViewElement => ({
+            kind: "element",
+            tag: "tr",
+            attrs: {},
+            css: striped && rowIndex % 2 === 1 ? { background: "#f8fafc" } : {},
+            children: Array.from({ length: columnCount }, (_, columnIndex): ViewElement => ({
+                kind: "element",
+                tag: "td",
+                attrs: {},
+                css: {
+                    padding: "8px 12px",
+                    border: bordered ? "1px solid #cbd5e1" : undefined,
+                },
+                children: [textChild(row[columnIndex] ?? "")],
+            })),
+        })),
+    });
+
+    return {
+        kind: "element",
+        tag: "table",
+        attrs: {},
+        css: sanitizeCss(mergeCss(styleCss, {
+            borderCollapse: "collapse",
+            width: styleCss.width ?? "100%",
+        })),
+        children,
+    };
+};
+
 export const toNodeViewModel = (
     node: BuilderNode,
     breakpoint: Breakpoint = "lg",
@@ -389,6 +470,8 @@ export const toNodeViewModel = (
                 return buildSelectView(node, styleCss);
             case "spacer":
                 return buildSpacerView(node, styleCss);
+            case "table":
+                return buildTableView(node, styleCss);
             default:
                 return assertNever(node);
         }

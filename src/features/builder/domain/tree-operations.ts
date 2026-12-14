@@ -283,6 +283,8 @@ const applyPropsUpdate = (
             return node.type === "select" ? { ...node, props: update.props } : node;
         case "spacer":
             return node.type === "spacer" ? { ...node, props: update.props } : node;
+        case "table":
+            return node.type === "table" ? { ...node, props: update.props } : node;
         default:
             return assertNever(update);
     }
