@@ -248,6 +248,9 @@ export const cssPropertiesToTailwind = (css: CSSProperties): string => {
     if (css.height) {
         push(heightClass(String(css.height)));
     }
+    if (css.flex) {
+        push(String(css.flex) === "1 1 0%" ? "flex-1" : `flex-[${arbitrary(String(css.flex))}]`);
+    }
     if (css.minWidth) {
         push(minWidthClass(String(css.minWidth)));
     }

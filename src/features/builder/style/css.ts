@@ -69,6 +69,7 @@ export const styleValueToCssObject = (value: StyleValue): CSSProperties => {
     return {
         width: value.width || undefined,
         height: value.height || undefined,
+        flex: value.flex || undefined,
         minWidth: value.minWidth || undefined,
         maxWidth: value.maxWidth || undefined,
         minHeight: value.minHeight || undefined,
@@ -96,20 +97,36 @@ export const styleValueToCssObject = (value: StyleValue): CSSProperties => {
 };
 
 export const resolveStyle = (style: ResponsiveStyle, breakpoint: Breakpoint): StyleValue => {
-    const endIndex = breakpoints.indexOf(breakpoint);
+    if (breakpoint === "base") {
+        return { ...style.base };
+    }
 
-    return breakpoints.slice(0, endIndex + 1).reduce<StyleValue>((acc, key) => {
-        const layer = style[key];
+    const endIndex = breakpoints.indexOf(breakpoint);
+    const responsiveKeys = breakpoints.slice(0, endIndex);
+
+    return [
+        "base",
+        ...responsiveKeys,
+    ].reduce<StyleValue>((acc, key) => {
+        const layer = style[key as Breakpoint];
         return layer ? { ...acc, ...layer } : acc;
     }, {});
 };
 
-export const pageLayoutToCssObject = (pageLayout: PageLayout): CSSProperties => {
+export const pageLayoutToCssObject = (
+    pageLayout: PageLayout,
+    target: "canvas" | "export" = "canvas",
+): CSSProperties => {
     const style: CSSProperties = {
         display: "flex",
         flexDirection: "column",
         width: "100%",
         maxWidth: pageLayout.maxWidth,
+        ...(pageLayout.heightMode === "screen"
+            ? target === "export"
+                ? { position: "fixed", inset: 0, height: "100vh" }
+                : { height: "100%" }
+            : {}),
         padding: spacingToPx(pageLayout.padding),
         justifyContent: justifyMap[pageLayout.justify],
         alignItems: alignMap[pageLayout.align],

@@ -55,9 +55,19 @@ const ContainerChildren = ({
                     key={child.id}
                     id={child.id}
                     gridItem={node.layout.display === "grid"}
+                    fillMainAxis={
+                        node.layout.display === "flex" &&
+                        (
+                            (node.layout.direction === "row" && child.style.base.width === "100%") ||
+                            (node.layout.direction === "column" && child.style.base.height === "100%")
+                        )
+                    }
+                    widthFill={child.style.base.width === "100%"}
+                    heightFill={child.style.base.height === "100%"}
                     fullWidth={
                         (child.type === "container" || child.type === "accordion") &&
-                        child.props.fullWidth
+                        child.props.fullWidth &&
+                        child.style.base.width === undefined
                     }
                 >
                     <NodeRenderer

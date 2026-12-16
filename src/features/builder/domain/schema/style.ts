@@ -38,6 +38,7 @@ export type TextAlign = z.infer<typeof TextAlignSchema>;
 export const StyleValueSchema = z.object({
     width: z.string().optional(),
     height: z.string().optional(),
+    flex: z.string().optional(),
     minWidth: z.string().optional(),
     maxWidth: z.string().optional(),
     minHeight: z.string().optional(),
@@ -75,6 +76,7 @@ export type ResponsiveStyle = z.infer<typeof ResponsiveStyleSchema>;
 export const PageLayoutSchema = z.object({
     maxWidth: z.string().default("100%"),
     padding: z.number().min(0).default(4),
+    heightMode: z.enum(["content", "screen"]).default("content"),
     justify: z.enum(["start", "center", "end"]).default("start"),
     align: AlignSchema.default("start"),
     background: z.string().optional(),

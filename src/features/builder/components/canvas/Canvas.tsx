@@ -42,7 +42,7 @@ export const Canvas = () => {
                 >
                     <div
                         className="relative min-h-120 w-full flex-1"
-                        style={pageLayoutToCssObject(document.pageLayout)}
+                        style={pageLayoutToCssObject(document.pageLayout, "canvas")}
                         onClick={handleBackgroundClick}
                         role="presentation"
                     >

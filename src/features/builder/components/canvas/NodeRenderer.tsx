@@ -34,13 +34,18 @@ const NodeRenderer = ({
     const layoutCss = isContainerNode(node) ? layoutToCssObject(node.layout) : undefined;
     const fullWidthCss: CSSProperties =
         isChildrenNode(node)
-            ? { width: node.props.fullWidth ? "100%" : "auto" }
+            ? node.props.fullWidth && baseCss.width === undefined
+                ? { width: "100%" }
+                : {}
             : {};
 
     const mergedStyle: CSSProperties = {
         ...baseCss,
         ...layoutCss,
         ...fullWidthCss,
+        ...(isRoot && state.document.pageLayout.heightMode === "screen"
+            ? { height: "100%" }
+            : {}),
         ...(isGridItem
             ? {
                 width: baseCss.width ?? "100%",
@@ -100,10 +105,16 @@ const NodeRenderer = ({
             data-root={isRoot ? "true" : undefined}
             className={`relative ${outlineClass}`}
             style={isGridItem
-                ? { width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }
-                : isChildrenNode(node) && node.props.fullWidth
-                    ? { width: "100%" }
-                    : undefined}
+                ? { width: "100%", height: baseCss.height, minWidth: 0, minHeight: 0, maxWidth: "100%", boxSizing: "border-box" }
+                : {
+                    ...(isRoot && state.document.pageLayout.heightMode === "screen"
+                        ? { height: "100%" }
+                        : {}),
+                    ...(isChildrenNode(node) && node.props.fullWidth ? { width: "100%" } : {}),
+                    ...(baseCss.flex ? { flex: baseCss.flex, minWidth: 0, minHeight: 0 } : {}),
+                    ...(baseCss.width === "100%" ? { width: "100%" } : {}),
+                    ...(baseCss.height === "100%" ? { height: "100%" } : {}),
+                }}
             onClick={handleClick}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}

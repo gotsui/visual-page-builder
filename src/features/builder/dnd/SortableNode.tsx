@@ -9,6 +9,9 @@ type SortableNodeProps = {
     id: string;
     disabled?: boolean;
     fullWidth?: boolean;
+    fillMainAxis?: boolean;
+    widthFill?: boolean;
+    heightFill?: boolean;
     gridItem?: boolean;
     children: ReactNode;
 };
@@ -17,6 +20,9 @@ const SortableNode = ({
     id,
     disabled = false,
     fullWidth = false,
+    fillMainAxis = false,
+    widthFill = false,
+    heightFill = false,
     gridItem = false,
     children,
 }: SortableNodeProps) => {
@@ -45,6 +51,9 @@ const SortableNode = ({
             ? { width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" as const }
             : {}),
         ...(fullWidth ? { width: "100%" } : {}),
+        ...(widthFill ? { width: "100%" } : {}),
+        ...(heightFill ? { height: "100%" } : {}),
+        ...(fillMainAxis ? { flex: "1 1 0%", minWidth: 0, minHeight: 0 } : {}),
     };
 
     if (disabled) {

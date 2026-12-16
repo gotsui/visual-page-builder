@@ -308,10 +308,7 @@ export const updateNodeStyle = (
         style: {
             ...node.style,
             ...style,
-            base: {
-                ...node.style.base,
-                ...style.base,
-            },
+            base: style.base,
         },
     }));
 };

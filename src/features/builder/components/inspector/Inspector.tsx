@@ -2,11 +2,24 @@
 
 import { useCallback } from "react";
 import { getComponentDefinition } from "../../domain/registry";
-import { isChildrenNode, LayoutConfig, NodePropsUpdate } from "../../domain/schema";
-import { findNode } from "../../domain/tree-operations";
+import {
+    isChildrenNode,
+    LayoutConfig,
+    NodePropsUpdate,
+    PageLayout,
+    ResponsiveStyle,
+} from "../../domain/schema";
+import { findNode, findParent } from "../../domain/tree-operations";
 import { useDocumentStore, useSelectedNode } from "../../store/document-context";
 import { renderNodeEditor } from "../node-ui-registry";
 import LayoutEditor from "./LayoutEditor";
+import SizeEditor from "./SizeEditor";
+import { SelectField, SelectOption } from "./fields";
+
+const pageHeightOptions: readonly SelectOption<"content" | "screen">[] = [
+    { value: "content", label: "コンテンツに合わせる" },
+    { value: "screen", label: "画面サイズに合わせる" },
+];
 
 const Inspector = () => {
     const { state, dispatch, removeSelectedNode } = useDocumentStore();
@@ -19,6 +32,12 @@ const Inspector = () => {
 
     const commitLayout = useCallback((nodeId: string, layout: LayoutConfig) => {
         dispatch({ type: "UPDATE_CONTAINER_LAYOUT", nodeId, layout });
+    }, [dispatch]);
+    const commitStyle = useCallback((nodeId: string, style: ResponsiveStyle) => {
+        dispatch({ type: "UPDATE_NODE_STYLE", nodeId, style });
+    }, [dispatch]);
+    const commitPageLayout = useCallback((pageLayout: Partial<PageLayout>) => {
+        dispatch({ type: "UPDATE_PAGE_LAYOUT", pageLayout });
     }, [dispatch]);
 
     if (!selectedNode) {
@@ -37,6 +56,9 @@ const Inspector = () => {
     const liveNode = findNode(state.document.root, selectedNode.id) ?? selectedNode;
     const definition = getComponentDefinition(liveNode.type);
     const isRoot = liveNode.id === rootId;
+    const parentLayout = isRoot
+        ? undefined
+        : findParent(state.document.root, liveNode.id)?.layout;
 
     return (
         <aside className="flex h-full w-72 shrink-0 flex-col border-l border-slate-200 bg-slate-50">
@@ -58,6 +80,26 @@ const Inspector = () => {
                         onCommitLayout={(layout) => commitLayout(liveNode.id, layout)}
                     />
                 ) : null}
+                {isRoot ? (
+                    <section className="mb-4 border-t border-slate-200 pt-3">
+                        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            キャンバス
+                        </h3>
+                        <SelectField<"content" | "screen">
+                            label="高さ"
+                            value={state.document.pageLayout.heightMode}
+                            options={pageHeightOptions}
+                            onChange={(heightMode) => commitPageLayout({ heightMode })}
+                            onBlur={() => undefined}
+                        />
+                    </section>
+                ) : null}
+                <SizeEditor
+                    key={`size-${liveNode.id}`}
+                    node={liveNode}
+                    parentLayout={parentLayout}
+                    onCommitStyle={(style) => commitStyle(liveNode.id, style)}
+                />
                 {!isRoot ? (
                     <div className="mt-4 border-t border-slate-200 pt-3">
                         <button

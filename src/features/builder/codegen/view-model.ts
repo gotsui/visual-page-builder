@@ -64,7 +64,7 @@ const buildContainerView = (
         css: sanitizeCss(mergeCss(
             styleCss,
             layoutToCssObject(node.layout),
-            { width: node.props.fullWidth ? "100%" : "auto" },
+            { width: styleCss.width ?? (node.props.fullWidth ? "100%" : "auto") },
         )),
         children: node.children.map((child): ViewChild => ({
             kind: "node",
@@ -84,7 +84,7 @@ const buildAccordionView = (
         attrs: { open: node.props.defaultOpen },
         css: sanitizeCss(mergeCss(
             styleCss,
-            { width: node.props.fullWidth ? "100%" : "auto" },
+            { width: styleCss.width ?? (node.props.fullWidth ? "100%" : "auto") },
         )),
         children: [
             {

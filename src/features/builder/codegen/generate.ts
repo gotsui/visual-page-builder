@@ -167,13 +167,19 @@ export const generateCode = (
 
     const ctx: EmitContext = { format, indentSize };
     const rootElement = toNodeViewModel(document.root, "lg");
+    if (document.pageLayout.heightMode === "screen") {
+        rootElement.css = {
+            ...rootElement.css,
+            height: includePageWrapper ? "100%" : "100vh",
+        };
+    }
     const body = emitViewElement(rootElement, ctx, includePageWrapper ? 1 : 0);
 
     if (!includePageWrapper) {
         return body.trimEnd() + "\n";
     }
 
-    const pageCss = sanitizeCss(pageLayoutToCssObject(document.pageLayout));
+    const pageCss = sanitizeCss(pageLayoutToCssObject(document.pageLayout, "export"));
     const wrapperElement: ViewElement = {
         kind: "element",
         tag: "div",
